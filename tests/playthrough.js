@@ -35,7 +35,7 @@ const { chromium } = require('playwright');
       snap('D frozen'); for (let j = 0; j < 4; j++) { hopTo(S().enemies[j].x + 4); snap('hop'+j+' ex='+(S().enemies[j].x-O)+' ey='+S().enemies[j].y.toFixed(0)); }
       hopTo(O + 22 * 32 + 8); snap('D across');
       const w = () => S().enemies[6];
-      run(s => w().vx > 0 && w().x > O + 26 * 32, 2000); run(s => w().x < O + 24 * 32 && w().vx < 0, 2000); press('s3');
+      run(s => w().x < O + 25.5 * 32 || (w().vx < 0 && w().x < O + 26.5 * 32), 3000); run(s => s.stab >= 40, 600); press('s3');
       K.right = true; run(s => s.player.x + 20 >= w().x - 2, 300); K.jump = true; press('jump'); wait(40); K.jump = false;
       run(s => s.si === 4, 600); K.right = false; snap('-> E'); O = 896 * 4;
       until('right', s => X(s) >= 99); press('s1'); snap('E clipped');

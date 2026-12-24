@@ -4,7 +4,7 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
 <title>GLITCH COLLECTOR</title>
-<meta name="claude:search" content="A reverse-logic puzzle platformer where every stage is impossible to clear normally. The player collects glitches such as noclip, gravity flip, score overflow and enemy freeze, and uses them like skills to break the rules. Neon pixel style with screen-glitch effects and fake developer console logs.">
+<meta name="claude:search" content="A reverse-logic puzzle platformer where every section is impossible to clear normally. The player collects glitches such as noclip, gravity flip, score overflow and enemy freeze, and uses them in any order, limited only by a shared stability gauge, to break the rules. Hidden corrupted files, a run timer and a rank screen reward replays. Neon pixel style with screen-glitch effects and fake developer console logs.">
 <meta name="description" content="정상적으로는 절대 깰 수 없는 스테이지를 버그로 통과하는 역발상 퍼즐 플랫포머" />
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -59,9 +59,9 @@ const BUG_ORDER = ['clip', 'flip', 'overflow', 'freeze'];
 // w 순찰 로봇  f 상하 비행 드론
 const LEVELS = [
   {
-    name: 'tutorial.exe', gives: 'clip', score: 0, charges: { clip: 3 },
+    name: 'tutorial.exe', gives: 'clip', score: 0, 
     note: '// TODO: 출구 앞 벽 치우기 (나중에... 아마도)',
-    hints: [[3, 9, '출구가 벽으로 완전히 막혀 있다.'], [3, 10, '정상적인 방법으로는 클리어할 수 없다.'], [8, 12, '저 깨진 픽셀은 뭐지?'], [20, 9, '[1] 벽 뚫기 →']],
+    hints: [[3, 9, '출구가 벽으로 완전히 막혀 있다.'], [3, 10, '정상적인 방법으로는 클리어할 수 없다.'], [8, 12, '저 깨진 픽셀은 뭐지?'], [20, 9, '[1] 벽 뚫기 →'], [20, 4, '벽 속에서 뭔가 깜빡인다... (점프 중에도 뚫을 수 있다)']],
     map: [
       '##############################',
       '#.................##.........#',
@@ -74,7 +74,7 @@ const LEVELS = [
       '#.................##.........#',
       '#.................##.........#',
       '#.................##.........#',
-      '#.................##.........#',
+      '#.................S#.........#',
       '#.................##.........#',
       '#.................##.........#',
       '#.P.......G.......##......E..#',
@@ -83,12 +83,12 @@ const LEVELS = [
     ],
   },
   {
-    name: 'gravity.dll', gives: 'flip', score: 0, charges: { clip: 0, flip: Infinity },
-    note: '// FIXED: 벽 뚫기 버그 패치 완료 (v0.9.4)',
-    hints: [[2, 9, '가시밭이 16칸. 점프로는 무리.'], [2, 10, '벽 뚫기는 패치당했다...'], [18, 9, '천장 쪽은 아무도 테스트 안 했겠지?']],
+    name: 'gravity.dll', gives: 'flip', score: 0, 
+    note: '// FIXED: 벽 뚫기 버그 패치 완료 (v0.9.4)  ← 실패함',
+    hints: [[2, 9, '가시밭이 16칸. 점프로는 무리.'], [2, 10, '버그는 시스템 안정성을 깎는다. 기다리면 회복된다.'], [18, 9, '천장 쪽은 아무도 테스트 안 했겠지?']],
     map: [
       '##############################',
-      '#.........vv...##............#',
+      '#.........vv...S#............#',
       '#..............##............#',
       '#..............##............#',
       '#..............##............#',
@@ -107,9 +107,9 @@ const LEVELS = [
     ],
   },
   {
-    name: 'overflow.sys', gives: 'overflow', score: 700, charges: { clip: 0, flip: 0 },
+    name: 'overflow.sys', gives: 'overflow', score: 700, 
     note: '// 사양: 점수는 999를 넘을 수 없음. 게이트는 점수 000일 때만 열림 (= 절대 안 열림 ㅋ)',
-    hints: [[2, 8, '게이트는 점수가 000일 때만 열린다.'], [2, 9, '체크포인트 패치로 점수가 700이 됐다. 줄일 방법은 없다.'], [2, 6, '코인을 너무 많이 먹었다면 R → 체크포인트']],
+    hints: [[2, 8, '게이트는 점수가 000일 때만 열린다.'], [2, 9, '체크포인트에서 점수가 700으로 맞춰졌다. 줄일 방법은 없다.'], [2, 6, '코인을 너무 많이 먹었다면 R → 체크포인트']],
     map: [
       '##############################',
       '#.....................D......#',
@@ -124,30 +124,30 @@ const LEVELS = [
       '#..............o......D......#',
       '#.............###.....D......#',
       '#..........o..........D......#',
-      '#.........###.........D......#',
+      '#.........##S.........D......#',
       '#.P.G..o...........o..D...E..#',
       '##############################',
       '##############################',
     ],
   },
   {
-    name: 'freeze.bat', gives: 'freeze', score: 0, charges: { clip: 0, flip: 0, freeze: 2 }, flyRange: 3,
-    note: '// FIXED: 중력 반전 패치. 이제 진짜 불가능 ^^',
-    hints: [[2, 8, '드론이 너무 빨라서 밟을 수가 없다.'], [2, 9, '...멈추게 할 수만 있다면.'], [9, 7, '드론이 낮게 내려왔을 때 멈춰!']],
+    name: 'freeze.bat', gives: 'freeze', score: 0, 
+    note: '// TODO: 순찰 로봇도 중력 영향을 받음 (버그 아님?)',
+    hints: [[2, 8, '드론이 너무 빨라서 밟을 수가 없다.'], [2, 9, '...멈추게 할 수만 있다면.'], [2, 6, '멈춰서 밟든, 뚫고 지나가든, 천장으로 가든.'], [2, 5, '로봇도 중력을 받는다. 천장엔 가시가 있다.']],
     map: [
       '##############################',
-      '#......................#####.#',
-      '#......................#####.#',
-      '#......................#####.#',
-      '#......................#####.#',
-      '#......................#####.#',
-      '#......................#####.#',
-      '#......................#####.#',
-      '#......................#####.#',
-      '#......................#####.#',
-      '#......................#####.#',
-      '#.........f..f..f..f...#####.#',
-      '#......................#####.#',
+      '#...................vvvv####v#',
+      '#.......................####.#',
+      '#.......................####.#',
+      '#.......................####.#',
+      '#.......................####.#',
+      '#.......................####.#',
+      '#.......................####.#',
+      '#..............F........####.#',
+      '#.......................####.#',
+      '#.......................####.#',
+      '#.........f..f..f..f....####.#',
+      '#.......................####.#',
       '#............................#',
       '#.P..G..^^^^^^^^^^^^^^...w..E#',
       '##############################',
@@ -155,12 +155,12 @@ const LEVELS = [
     ],
   },
   {
-    name: 'final_build_v1.0', gives: null, score: 800, charges: { clip: 1, flip: 3, freeze: 1 }, flyRange: 3,
+    name: 'final_build_v1.0', gives: null, score: 800, 
     note: '// 출시 빌드. 모든 버그 수정 완료. (QA 생략)',
-    hints: [[6, 4, '모든 버그를 써라.'], [6, 5, '벽 뚫기 1 · 중력 3 · 멈춤 1']],
+    hints: [[6, 4, '모든 버그를 써라. 순서는 자유.'], [6, 5, '안정성만 버텨준다면.']],
     map: [
       '##############################',
-      '#...##...o.vv.o...D.vvvvvvvvv#',
+      '#...S#...o.vv.o...D.vvvvvvvvv#',
       '#...##............D..........#',
       '#...##............D..........#',
       '#...##............D..........#',
@@ -246,9 +246,16 @@ function noise(dur = 0.25, vol = 0.08) {
 
 // ---------- 상태 ----------
 let mode = 'title';            // title | play | clear | ending
-const store = { get() { try { return +localStorage.getItem('glitch_level') || 0; } catch (e) { return 0; } }, set(v) { try { localStorage.setItem('glitch_level', v); } catch (e) {} } };
+const store = {
+  read(k) { try { return JSON.parse(localStorage.getItem(k)) || null; } catch (e) { return null; } },
+  write(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} },
+  get() { const s = this.read('glitch_save'); return s ? s.cp : 0; },
+  set(v) { if (v === 0 && mode !== 'play') { this.write('glitch_save', null); return; } this.write('glitch_save', { cp: v, t: stats.t, d: stats.d, u: stats.u, sh: [...found] }); },
+};
+const COST = { clip: 30, flip: 15, freeze: 40 };
+let stats = { t: 0, d: 0, u: 0, k: 0 }, found = new Set(), stab = 100, stabCd = 0, shards = [], best = store.read('glitch_best'), lastRun = null;
 let saved = Math.min(store.get(), SECTIONS.length - 1);
-let si, sec, grid, player, enemies, coins, orbs, exit, score, owned, charges, freezeT, glitchT, shake, deadT, introT, clearT, time = 0, cam = 0, cp;
+let si, sec, grid, player, enemies, coins, orbs, exit, score, owned, freezeT, glitchT, shake, deadT, introT, clearT, time = 0, cam = 0, cp;
 let msgs = [], logs = [], particles = [];
 
 function ownedAt(i) { const s = new Set(); for (let k = 0; k < i; k++) if (SECTIONS[k].gives) s.add(SECTIONS[k].gives); return s; }
@@ -257,23 +264,28 @@ function spawnPos(i) { return { x: (SECTIONS[i].col0 + 1) * T + 6, y: 14 * T + T
 
 function startGame(i) {
   grid = WORLD.map(r => r.split(''));
-  enemies = []; coins = []; orbs = []; exit = null;
+  enemies = []; coins = []; orbs = []; shards = []; exit = null;
   let ps = spawnPos(0);
   for (let y = 0; y < ROWS; y++) for (let x = 0; x < COLS; x++) {
     const c = grid[y][x];
     if (c === 'P') { ps = { x: x * T + 6, y: y * T + T - 28 }; grid[y][x] = '.'; }
     else if (c === 'E') { exit = { x: x * T + 4, y: y * T - T + 4, w: T - 8, h: 2 * T - 8 }; grid[y][x] = '.'; }
     else if (c === 'G') { orbs.push({ x: x * T + 6, y: y * T + 6, w: 20, h: 20, taken: false, gives: SECTIONS[secOf(x)].gives, s: secOf(x) }); grid[y][x] = '.'; }
+    else if (c === 'S' || c === 'F') { shards.push({ x: x * T + 8, y: y * T + 8, w: 16, h: 16, id: shards.length, inWall: c === 'S' }); grid[y][x] = c === 'S' ? '#' : '.'; }
     else if (c === 'o') { coins.push({ x: x * T + 8, y: y * T + 8, w: 16, h: 16, taken: false }); grid[y][x] = '.'; }
-    else if (c === 'w') { enemies.push({ type: 'w', x: x * T + 3, y: y * T + T - 24, w: 26, h: 24, vx: 70 }); grid[y][x] = '.'; }
+    else if (c === 'w') { enemies.push({ type: 'w', x: x * T + 3, y: y * T + T - 24, w: 26, h: 24, vx: 70, vy: 0, dead: false, gd: 1 }); grid[y][x] = '.'; }
     else if (c === 'f') { enemies.push({ type: 'f', x: x * T + 2, y: y * T + 2, x0: x * T + 2, y0: y * T + 2, w: 28, h: 28, ph: 0 }); grid[y][x] = '.'; }
   }
-  for (const e of enemies) e.init = { x: e.x, y: e.y, vx: e.vx, ph: e.ph };
+  for (const e of enemies) e.init = { x: e.x, y: e.y, vx: e.vx, ph: e.ph, vy: 0, dead: false, gd: 1 };
   // 중간 체크포인트부터 시작하면 앞 구역의 아이템은 이미 먹은 걸로
   for (const c of coins) if (secOf(Math.floor(c.x / T)) < i) c.taken = true;
   for (const o of orbs) if (o.s < i) o.taken = true;
   player = newPlayer(i === 0 ? ps.x : spawnPos(i).x, i === 0 ? ps.y : spawnPos(i).y);
   score = 0; owned = ownedAt(i);
+  const sv = i > 0 ? store.read('glitch_save') : null;
+  stats = sv ? { t: sv.t || 0, d: sv.d || 0, u: sv.u || 0, k: 0, cont: true } : { t: 0, d: 0, u: 0, k: 0, cont: i > 0 };
+  found = new Set(sv && sv.sh ? sv.sh : []);
+  stab = 100; stabCd = 0;
   freezeT = 0; glitchT = 0.4; shake = 0; deadT = 0; time = 0;
   msgs = []; particles = []; logs = [];
   si = -1; enterSection(i);
@@ -282,15 +294,12 @@ function startGame(i) {
 
 function enterSection(i) {
   si = i; sec = SECTIONS[i];
-  charges = {};
-  for (const b of ['clip', 'flip', 'freeze']) charges[b] = sec.charges[b] !== undefined ? sec.charges[b] : Infinity;
   if (sec.score !== undefined && (i > 0 || score === 0)) score = sec.score;
-  if (player.gdir < 0) { player.gdir = 1; player.vy *= 0.3; player.flipAnim = 0.25; log('[PATCH] physics.gravity 복구됨', '#f66'); }
-  freezeT = 0; introT = 2.4;
+  stab = 100; introT = 2.4;
   if (i > 0) { glitchT = Math.max(glitchT, 0.35); noise(0.25, 0.05); beep(440, 0.1); setTimeout(() => beep(660, 0.12), 90); }
   if (i > saved) saved = i;
   store.set(i);
-  log('[CHECKPOINT ' + (i + 1) + '] ' + sec.name + ' 패치 적용 ... OK');
+  log('[CHECKPOINT ' + (i + 1) + '] ' + sec.name + ' 저장 ... OK');
   if (sec.note) log(sec.note, '#6a7f99');
   const sp = spawnPos(i);
   cp = { si: i, x: i === 0 ? player.x : sp.x, y: i === 0 ? player.y : sp.y, score, owned: [...owned], coins: coins.map(c => c.taken), orbs: orbs.map(o => o.taken) };
@@ -301,8 +310,7 @@ function respawn() {
   coins.forEach((c, k) => c.taken = cp.coins[k]); orbs.forEach((o, k) => o.taken = cp.orbs[k]);
   for (const e of enemies) Object.assign(e, e.init);
   player = newPlayer(cp.x, cp.y);
-  charges = {};
-  for (const b of ['clip', 'flip', 'freeze']) charges[b] = sec.charges[b] !== undefined ? sec.charges[b] : Infinity;
+  stab = 100; stabCd = 0;
   freezeT = 0; deadT = 0; particles = []; glitchT = 0.3;
   cam = Math.max(0, Math.min(WW - W, player.x + 10 - W / 2));
 }
@@ -321,7 +329,7 @@ function eachTile(x, y, w, h, fn) {
 }
 function hitsSolid(x, y, w, h, withEnemies = true) {
   if (eachTile(x, y, w, h, c => solidChar(c))) return true;
-  if (withEnemies && freezeT > 0) for (const e of enemies) if (overlap({ x, y, w, h }, e)) return true;
+  if (withEnemies && freezeT > 0) for (const e of enemies) if (!e.dead && overlap({ x, y, w, h }, e)) return true;
   return false;
 }
 // 축 하나씩 이동, 막히면 1px 단위로 붙인다
@@ -339,13 +347,12 @@ function move(o, dx, dy, withEnemies = true) {
 // ---------- 버그 발동 ----------
 function useBug(b) {
   if (!owned.has(b)) { log('[ERR] 알 수 없는 명령: ' + BUGS[b].en, '#f66'); beep(110, 0.12); return; }
-  if (charges[b] <= 0 && sec.charges[b] !== 0) { say('남은 횟수 없음 — R: 체크포인트로', '#f88'); beep(100, 0.15); return; }
-  if (charges[b] <= 0) { say('PATCHED — 이 구역에서는 수정된 버그', '#f66'); log('[PATCH] ' + BUGS[b].en + ' 은(는) 이 빌드에서 차단됨', '#f66'); beep(90, 0.2, 'sawtooth'); shake = 0.15; return; }
+  if (stab < COST[b]) { say('시스템 안정성 부족 — 잠깐 기다려', '#f88'); log('[WARN] stability ' + Math.floor(stab) + '% < ' + COST[b] + '%', '#f88'); beep(100, 0.15); shake = 0.1; return; }
   let ok = false;
   if (b === 'clip') ok = doClip();
   else if (b === 'flip') { player.gdir *= -1; player.vy *= 0.3; player.flipAnim = 0.25; ok = true; log('[WARN] physics.gravity = ' + (player.gdir > 0 ? '+9.8' : '-9.8'), BUGS.flip.color); beep(300, 0.25, 'triangle', 0.08, player.gdir > 0 ? -200 : 400); }
   else if (b === 'freeze') { freezeT = 4; ok = true; log('[ERR] enemy.ai.update is not a function', BUGS.freeze.color); beep(900, 0.35, 'sine', 0.07, -700); }
-  if (ok) { if (charges[b] !== Infinity) charges[b]--; glitchT = Math.max(glitchT, 0.28); noise(0.18, 0.05); burst(player.x + player.w / 2, player.y + player.h / 2, BUGS[b].color, 18); }
+  if (ok) { stab -= COST[b]; stabCd = 0.8; stats.u++; glitchT = Math.max(glitchT, 0.28); noise(0.18, 0.05); burst(player.x + player.w / 2, player.y + player.h / 2, BUGS[b].color, 18); }
 }
 
 function doClip() {
@@ -361,10 +368,21 @@ function doClip() {
   }
   if (!cand) { say('착지할 공간이 없다', '#f88'); beep(100, 0.15); return false; }
   for (let i = 0; i < 8; i++) particles.push({ x: p.x + p.w / 2 + (cand.x - p.x) * i / 8, y: p.y + p.h / 2 + (cand.y - p.y) * i / 8, vx: 0, vy: 0, t: 0.4, c: BUGS.clip.color, s: 10 });
+  // 뚫고 지나간 경로 위의 숨겨진 파일 수집
+  const dist = Math.hypot(cand.x - p.x, cand.y - p.y);
+  for (let s2 = 0; s2 <= dist; s2 += 4) { const bx = p.x + dx * s2, by = p.y + dy * s2; for (const sh of shards) if (!found.has(sh.id) && overlap({ x: bx, y: by, w: p.w, h: p.h }, sh)) grabShard(sh); }
   p.x = cand.x; p.y = cand.y; if (dy) p.vy = 0;
   log('[WARN] collision.check() returned undefined', BUGS.clip.color);
   beep(1200, 0.12, 'square', 0.05, -900);
   return true;
+}
+
+function grabShard(sh) {
+  found.add(sh.id);
+  say('손상된 파일 복구 ' + found.size + '/' + shards.length, C.yel, 2.6);
+  log('[RECOVER] corrupted_' + String(sh.id + 1).padStart(2, '0') + '.dat', C.yel);
+  burst(sh.x + 8, sh.y + 8, C.yel, 26); burst(sh.x + 8, sh.y + 8, C.mag, 14); glitchT = Math.max(glitchT, 0.4);
+  [659, 880, 1175, 1568].forEach((f, i) => setTimeout(() => beep(f, 0.09, 'triangle', 0.05), i * 70));
 }
 
 function addScore(v) {
@@ -385,10 +403,23 @@ function burst(x, y, c, n = 12) {
 
 function die(reason) {
   if (deadT > 0) return;
-  deadT = 0.9; glitchT = 0.6; shake = 0.4;
+  deadT = 0.9; glitchT = 0.6; shake = 0.4; stats.d++;
   burst(player.x + player.w / 2, player.y + player.h / 2, '#ff4d6d', 30);
   log('[FATAL] player.hp = 0 (' + reason + ')', '#f55');
   noise(0.35, 0.1); beep(160, 0.4, 'sawtooth', 0.07, -120);
+}
+
+function rankOf(r) { return r.t <= 150 && r.d <= 1 ? 'S' : r.t <= 240 && r.d <= 5 ? 'A' : r.t <= 420 ? 'B' : 'C'; }
+function fmtT(t) { const m = Math.floor(t / 60), s = Math.floor(t % 60); return String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0'); }
+function finishRun() {
+  lastRun = { t: stats.t, d: stats.d, u: stats.u, k: stats.k, sh: found.size, cont: stats.cont };
+  lastRun.rank = lastRun.cont ? '–' : rankOf(lastRun);
+  lastRun.newBest = !lastRun.cont && (!best || lastRun.t < best.t);
+  if (!lastRun.cont) {
+    best = { t: best && !lastRun.newBest ? best.t : lastRun.t, rank: best && !lastRun.newBest ? best.rank : lastRun.rank, sh: Math.max(best ? best.sh : 0, lastRun.sh) };
+    store.write('glitch_best', best);
+  }
+  store.write('glitch_save', null);
 }
 
 // ---------- 업데이트 ----------
@@ -401,19 +432,21 @@ function update(dt) {
   glitchT = Math.max(0, glitchT - dt); shake = Math.max(0, shake - dt);
 
   if (mode === 'title') {
-    if (pressed.reset) { saved = 0; store.set(0); beep(200, 0.1); }
+    if (pressed.reset) { saved = 0; store.write('glitch_save', null); beep(200, 0.1); }
     if (pressed.start || pressed.jump) { mode = 'play'; startGame(saved); glitchT = 0.5; noise(0.3); }
     return;
   }
-  if (mode === 'ending') { if (pressed.start || pressed.menu) { mode = 'title'; saved = 0; store.set(0); } return; }
+  if (mode === 'ending') { if (pressed.start || pressed.menu) { mode = 'title'; saved = 0; } return; }
   if (pressed.menu) { mode = 'title'; return; }
   if (mode === 'clear') {
     clearT -= dt;
-    if (clearT <= 0) { mode = 'ending'; store.set(0); saved = 0; glitchT = 1; }
+    if (clearT <= 0) { finishRun(); mode = 'ending'; saved = 0; glitchT = 1; }
     return;
   }
 
   introT = Math.max(0, introT - dt);
+  stats.t += dt;
+  stabCd -= dt; if (stabCd <= 0) stab = Math.min(100, stab + 9 * dt);
   if (deadT > 0) { deadT -= dt; if (deadT <= 0) respawn(); return; }
   if (pressed.restart) { respawn(); return; }
 
@@ -427,11 +460,22 @@ function update(dt) {
   if (freezeT <= 0) {
     for (const e of enemies) {
       if (e.type === 'w') {
-        const nx = e.x + e.vx * dt;
-        const front = e.vx > 0 ? nx + e.w : nx;
-        const floorAhead = solidChar(tileAt(Math.floor(front / T), Math.floor((e.y + e.h + 2) / T)));
-        const spikeAhead = tileAt(Math.floor(front / T), Math.floor((e.y + e.h / 2) / T)) === '^';
-        if (hitsSolid(nx, e.y, e.w, e.h, false) || !floorAhead || spikeAhead) e.vx *= -1; else e.x = nx;
+        if (e.dead) continue;
+        // 순찰 로봇은 플레이어와 같은 중력을 받는다
+        const gd = player.gdir; e.gd = gd;
+        e.vy = Math.max(-900, Math.min(900, e.vy + 1800 * gd * dt));
+        let grounded = false;
+        if (move(e, 0, e.vy * dt, false)) { grounded = Math.sign(e.vy) === gd; e.vy = 0; }
+        if (eachTile(e.x + 4, e.y + 2, e.w - 8, e.h - 4, c => c === '^' || c === 'v') || e.y < -60 || e.y > H + 60) {
+          e.dead = true; stats.k++; burst(e.x + e.w / 2, e.y + e.h / 2, C.red, 30); glitchT = Math.max(glitchT, 0.3);
+          log('[GC] enemy 객체가 가시에 의해 삭제됨', C.red); say('적 삭제됨 (중력 + 가시)', C.red); noise(0.3, 0.06); continue;
+        }
+        if (grounded) {
+          const nx = e.x + e.vx * dt, front = e.vx > 0 ? nx + e.w : nx, ftx = Math.floor(front / T);
+          const floorAhead = solidChar(tileAt(ftx, Math.floor((gd > 0 ? e.y + e.h + 2 : e.y - 2) / T)));
+          const sp = tileAt(ftx, Math.floor((e.y + e.h / 2) / T)), spikeAhead = sp === '^' || sp === 'v';
+          if (hitsSolid(nx, e.y, e.w, e.h, false) || !floorAhead || spikeAhead) e.vx *= -1; else e.x = nx;
+        }
       } else {
         e.ph += dt * (Math.PI * 2 / 2.4);
         e.y = e.y0 + (1 - Math.cos(e.ph)) / 2 * 3 * T;
@@ -464,7 +508,7 @@ function update(dt) {
     if (c === '^' && overlap(p, { x: tx * T + 6, y: ty * T + 14, w: T - 12, h: T - 14 })) { die('spike'); return true; }
     if (c === 'v' && overlap(p, { x: tx * T + 6, y: ty * T, w: T - 12, h: T - 14 })) { die('spike'); return true; }
   });
-  if (freezeT <= 0) for (const e of enemies) if (overlap(p, { x: e.x + 3, y: e.y + 3, w: e.w - 6, h: e.h - 6 })) die('enemy');
+  if (freezeT <= 0) for (const e of enemies) if (!e.dead && overlap(p, { x: e.x + 3, y: e.y + 3, w: e.w - 6, h: e.h - 6 })) die('enemy');
   if (p.y > H + 40 || p.y < -60) die('out of bounds');
   if (deadT > 0) return;
 
@@ -485,6 +529,7 @@ function update(dt) {
     glitchT = 0.9; shake = 0.3; noise(0.5, 0.08); beep(200, 0.5, 'sawtooth', 0.05, 900);
     burst(orb.x + 10, orb.y + 10, b.color, 40);
   }
+  for (const sh of shards) if (!found.has(sh.id) && overlap(p, sh)) grabShard(sh);
   for (const c of coins) if (!c.taken && overlap(p, c)) { c.taken = true; addScore(100); beep(988, 0.06, 'square', 0.04); setTimeout(() => beep(1319, 0.09, 'square', 0.04), 60); burst(c.x + 8, c.y + 8, '#ffd23c', 8); }
   if (exit && overlap(p, exit)) {
     mode = 'clear'; clearT = 2.4; glitchT = 0.5;
@@ -700,10 +745,24 @@ function drawEntities() {
     for (let i = 0; i < 9; i++) { g.fillStyle = ['#f0f', '#0ff', '#ff0', '#fff', b.color][(i + Math.floor(time * 14)) % 5]; g.fillRect(cx - 16 + Math.random() * 32, cy - 14 + Math.random() * 28, 3 + Math.random() * 9, 2); }
     neon('?', cx, cy + 7, 'bold 20px monospace', '#fff', 2.5, 'center', 12);
   }
+  // 숨겨진 손상 파일
+  for (const sh of shards) if (!found.has(sh.id)) {
+    const cx = sh.x + 8, cy = sh.y + 8 + (sh.inWall ? 0 : Math.sin(time * 2.5 + sh.id) * 3), fl = 0.55 + 0.45 * Math.sin(time * 5 + sh.id * 2);
+    const rg = g.createRadialGradient(cx, cy, 0, cx, cy, sh.inWall ? 26 : 34); rg.addColorStop(0, 'rgba(255,210,60,' + (0.35 * fl) + ')'); rg.addColorStop(1, 'rgba(255,210,60,0)');
+    g.fillStyle = rg; g.fillRect(cx - 34, cy - 34, 68, 68);
+    g.globalAlpha = sh.inWall ? 0.45 + 0.4 * fl : 1;
+    g.shadowColor = C.yel; g.shadowBlur = 12; g.fillStyle = '#ffe58a';
+    g.beginPath(); g.moveTo(cx - 6, cy - 8); g.lineTo(cx + 3, cy - 8); g.lineTo(cx + 7, cy - 4); g.lineTo(cx + 7, cy + 8); g.lineTo(cx - 6, cy + 8); g.closePath(); g.fill();
+    g.shadowBlur = 0; g.fillStyle = '#4a2a00'; g.font = 'bold 10px monospace'; g.textAlign = 'center'; g.fillText('!', cx + 0.5, cy + 5);
+    if (Math.random() < 0.15) { g.fillStyle = Math.random() < 0.5 ? C.mag : C.cyan; g.fillRect(cx - 10 + Math.random() * 14, cy - 8 + Math.random() * 16, 6 + Math.random() * 6, 2); }
+    g.globalAlpha = 1;
+  }
   // 적
   for (const e of enemies) {
+    if (e.dead) continue;
     const fz = freezeT > 0, col = fz ? C.cyan : e.type === 'w' ? C.red : C.vio;
     if (e.type === 'w') {
+      g.save(); if (e.gd < 0) { g.translate(0, e.y * 2 + e.h); g.scale(1, -1); }
       g.shadowColor = col; g.shadowBlur = 16;
       const bg = g.createLinearGradient(0, e.y, 0, e.y + e.h);
       if (fz) { bg.addColorStop(0, '#e6fbff'); bg.addColorStop(1, '#3aa7d0'); } else { bg.addColorStop(0, '#ff8197'); bg.addColorStop(1, '#8a1230'); }
@@ -715,6 +774,7 @@ function drawEntities() {
       const lg = fz ? 0 : Math.sin(time * 18) * 2;
       g.fillStyle = fz ? '#2a7fa0' : '#4a0a1c'; g.fillRect(e.x + 4, e.y + e.h - 4 + lg * 0.5, 6, 4); g.fillRect(e.x + e.w - 10, e.y + e.h - 4 - lg * 0.5, 6, 4);
       g.fillStyle = col; g.fillRect(e.x + e.w / 2 - 1, e.y - 5, 2, 5); g.fillRect(e.x + e.w / 2 - 2, e.y - 7, 4, 3);
+      g.restore();
     } else {
       const cx = e.x + e.w / 2, cy = e.y + e.h / 2;
       const rw = fz ? 9 : 9 * Math.abs(Math.sin(time * 45));
@@ -774,21 +834,30 @@ function drawHUD() {
   SECTIONS.forEach((q, k) => { g.fillStyle = k <= si ? C.mag : '#3a4270'; g.fillRect(bx + bw * (q.col0 * T / (WW - T * 2)) - 1, 11, 2, 11); });
   g.fillStyle = C.grn; g.fillRect(bx + bw - 2, 11, 3, 11);
   g.fillStyle = '#fff'; g.fillRect(bx + bw * pr - 2, 12, 4, 9);
-  glowText('R 체크포인트 · ESC 타이틀', 500, 21, '11px monospace', 'rgba(140,150,200,0.7)', 'left', 0);
+  glowText(fmtT(stats.t), 508, 22, 'bold 14px monospace', '#e8ecff', 'left', 6);
+  glowText('✖' + stats.d, 566, 22, 'bold 13px monospace', C.red, 'left', 6);
+  glowText('◆' + found.size + '/' + shards.length, 606, 22, 'bold 13px monospace', C.yel, 'left', 6);
   const s = String(score).padStart(3, '0');
   const scol = score === 999 ? C.red : score === 0 && grid.some(r => r.includes('D')) ? C.mag : C.yel;
   neon('SCORE ' + s + (score === 999 && !owned.has('overflow') ? ' MAX' : ''), W - 12, 23, 'bold 19px monospace', scol, 2, 'right', 12);
-  if (freezeT > 0) glowText('AI 정지 ' + freezeT.toFixed(1) + 's', W - 210, 21, 'bold 13px monospace', C.grn, 'right', 8);
-  if (player.gdir < 0) glowText('중력 ↑', W - 330, 21, 'bold 13px monospace', C.vio, 'right', 8);
+  if (freezeT > 0) glowText('AI 정지 ' + freezeT.toFixed(1) + 's', W - 12, 52, 'bold 13px monospace', C.grn, 'right', 8);
+  if (player.gdir < 0) glowText('중력 반전 중 ↑', W - 12, freezeT > 0 ? 70 : 52, 'bold 13px monospace', C.vio, 'right', 8);
 
   // 인벤토리
   const sw = 176, sh = 46, gap = 10, total = BUG_ORDER.length * sw + (BUG_ORDER.length - 1) * gap;
   let x = (W - total) / 2; const y = H - sh - 9;
+  // 시스템 안정성 게이지
+  if (owned.size) {
+    const sy = y - 13, scol = stab > 60 ? C.cyan : stab > 30 ? C.yel : C.red;
+    g.fillStyle = 'rgba(6,8,22,0.85)'; rr(x, sy - 3, total, 9, 4); g.fill();
+    g.shadowColor = scol; g.shadowBlur = 10; g.fillStyle = scol; rr(x + 2, sy - 1, (total - 4) * stab / 100, 5, 2); g.fill(); g.shadowBlur = 0;
+    for (let k = 1; k < 10; k++) { g.fillStyle = 'rgba(0,0,0,0.5)'; g.fillRect(x + total * k / 10, sy - 1, 1, 5); }
+    glowText('SYSTEM STABILITY ' + Math.floor(stab) + '%', x, sy - 7, 'bold 10px monospace', scol, 'left', 6);
+  }
   for (const b of BUG_ORDER) {
     const B = BUGS[b], has = owned.has(b);
-    const ch = b === 'overflow' ? null : charges[b];
-    const patched = has && sec.charges[b] === 0, spent = has && !patched && ch === 0;
-    const col = !has ? '#2a3050' : patched ? '#a33' : spent ? '#667' : B.color;
+    const cost = COST[b], low = has && cost && stab < cost, patched = false, spent = low;
+    const col = !has ? '#2a3050' : low ? '#5a6080' : B.color;
     const pg = g.createLinearGradient(0, y, 0, y + sh); pg.addColorStop(0, 'rgba(18,22,52,0.92)'); pg.addColorStop(1, 'rgba(6,8,22,0.92)');
     g.fillStyle = pg; rr(x, y, sw, sh, 8); g.fill();
     if (has && !patched && !spent) { g.shadowColor = col; g.shadowBlur = 14; }
@@ -797,8 +866,8 @@ function drawHUD() {
       g.fillStyle = col + '22'; rr(x + 6, y + 6, 34, 34, 6); g.fill();
       bugIcon(b, x + 23, y + 23, col);
       glowText(B.name, x + 48, y + 20, 'bold 13px monospace', patched ? '#c66' : '#fff', 'left', 0);
-      const sub = b === 'overflow' ? 'PASSIVE' : patched ? 'PATCHED ✕' : spent ? '소진' : (ch === Infinity ? '∞' : '×' + ch);
-      glowText(sub, x + 48, y + 37, 'bold 11px monospace', patched ? C.red : col, 'left', 6);
+      const sub = b === 'overflow' ? 'PASSIVE' : '안정성 −' + cost + '%' + (low ? ' 부족' : '');
+      glowText(sub, x + 48, y + 37, 'bold 11px monospace', low ? '#c66' : col, 'left', 6);
       if (B.key !== '—') { g.fillStyle = col; rr(x + sw - 24, y + 7, 17, 17, 4); g.fill(); g.fillStyle = '#05060d'; g.font = 'bold 12px monospace'; g.textAlign = 'center'; g.fillText(B.key, x + sw - 15.5, y + 20); }
     } else {
       g.fillStyle = 'rgba(255,255,255,0.03)'; rr(x + 6, y + 6, 34, 34, 6); g.fill();
@@ -830,7 +899,7 @@ function drawHUD() {
     g.globalAlpha = Math.min(1, introT * 1.5);
     const bg = g.createLinearGradient(0, H / 2 - 80, 0, H / 2 + 70); bg.addColorStop(0, 'rgba(3,4,12,0)'); bg.addColorStop(0.25, 'rgba(3,4,12,0.92)'); bg.addColorStop(0.75, 'rgba(3,4,12,0.92)'); bg.addColorStop(1, 'rgba(3,4,12,0)');
     g.fillStyle = bg; g.fillRect(0, H / 2 - 80, W, 150);
-    glowText(si === 0 ? 'START' : 'CHECKPOINT ' + (si + 1) + ' — 패치 적용됨', W / 2, H / 2 - 36, 'bold 14px monospace', C.cyan, 'center', 8);
+    glowText(si === 0 ? 'START' : 'CHECKPOINT ' + (si + 1) + ' — 저장됨', W / 2, H / 2 - 36, 'bold 14px monospace', C.cyan, 'center', 8);
     neon(sec.name, W / 2, H / 2 + 6, 'bold 42px monospace', '#fff', 3, 'center', 16);
     glowText('정상 클리어 가능성: 0.00%', W / 2, H / 2 + 34, 'bold 15px monospace', C.red, 'center', 10);
     glowText(sec.note || '', W / 2, H / 2 + 56, '12px monospace', 'rgba(140,160,210,0.8)', 'center', 0);
@@ -857,17 +926,27 @@ function drawTitle() {
   lines.forEach(([k, v], i) => { glowText(k, W / 2 - 14, 300 + i * 24, '14px monospace', C.cyan, 'right', 8); glowText(v, W / 2 + 14, 300 + i * 24, '14px monospace', '#b8c4e8', 'left', 0); });
   if (Math.floor(time * 2) % 2 === 0) neon(saved > 0 ? 'ENTER — 체크포인트 ' + (saved + 1) + ' 부터 계속' : 'ENTER / 클릭 — 시작', W / 2, 472, 'bold 19px monospace', C.yel, 1.5, 'center', 12);
   if (saved > 0) glowText('0 키: 처음부터', W / 2, 496, '12px monospace', '#5a6290', 'center', 0);
-  glowText('build 0.9.3-unstable', W - 10, H - 10, '11px monospace', '#4a5078', 'right', 0);
+  glowText('build 0.9.4-unstable', W - 10, H - 10, '11px monospace', '#4a5078', 'right', 0);
+  glowText('어떤 버그를 어떤 순서로 쓰든 자유. 숨겨진 손상 파일 5개는 창의적인 사용법으로만 닿는다.', W / 2, 270, '12px monospace', C.yel, 'center', 6);
+  if (best) glowText('BEST  ' + fmtT(best.t) + '  RANK ' + best.rank + '  ·  최다 파일 ◆' + best.sh + '/5', 12, H - 10, 'bold 12px monospace', C.cyan, 'left', 6);
 }
 
 function drawEnding() {
   drawBG(time * 40);
   g.fillStyle = 'rgba(3,4,12,0.5)'; g.fillRect(0, 0, W, H);
   neon('ALL BUGS COLLECTED', W / 2, 168, 'bold 48px monospace', C.grn, 3, 'center', 20);
-  glowText('당신은 출시 빌드를 완전히 망가뜨렸습니다.', W / 2, 218, '16px monospace', '#dff6ff', 'center', 6);
-  glowText('개발팀 공식 입장: "그건 버그가 아니라 기능입니다."', W / 2, 246, '16px monospace', '#dff6ff', 'center', 6);
-  BUG_ORDER.forEach((b, i) => glowText('✓ ' + BUGS[b].name + '  (' + BUGS[b].en + ')', W / 2, 308 + i * 28, 'bold 16px monospace', BUGS[b].color, 'center', 10));
-  if (Math.floor(time * 2) % 2 === 0) neon('ENTER — 타이틀로', W / 2, 462, 'bold 16px monospace', C.yel, 1.5, 'center', 10);
+  glowText('당신은 출시 빌드를 완전히 망가뜨렸습니다.', W / 2, 214, '16px monospace', '#dff6ff', 'center', 6);
+  glowText('개발팀 공식 입장: "그건 버그가 아니라 기능입니다."', W / 2, 240, '16px monospace', '#dff6ff', 'center', 6);
+  const r = lastRun || { t: 0, d: 0, u: 0, k: 0, sh: 0, rank: 'C' };
+  const rc = { S: C.yel, A: C.grn, B: C.cyan, C: C.vio }[r.rank] || '#7a82b0';
+  neon(r.rank, W / 2 - 230, 372, 'bold 120px monospace', rc, 4, 'center', 30);
+  glowText('RANK', W / 2 - 230, 400, 'bold 13px monospace', rc, 'center', 6);
+  const rows = [['클리어 타임', fmtT(r.t) + (r.newBest ? '  NEW BEST!' : ''), C.cyan], ['사망', r.d + '회', C.red], ['버그 사용', r.u + '회', C.mag],
+    ['중력으로 삭제한 적', r.k + '기', C.grn], ['손상 파일 복구', '◆ ' + r.sh + '/5' + (r.sh === 5 ? '  완전 복구!' : ''), C.yel]];
+  rows.forEach(([k, v, c], i) => { glowText(k, W / 2 - 90, 300 + i * 30, '15px monospace', '#a6b4d8', 'left', 0); glowText(v, W / 2 + 290, 300 + i * 30, 'bold 16px monospace', c, 'right', 8); });
+  if (r.cont) glowText('체크포인트에서 이어한 기록이라 BEST에는 저장되지 않습니다', W / 2, 462, '12px monospace', '#7a82b0', 'center', 0);
+  else if (r.sh < 5) glowText('남은 파일은 벽 속, 천장, 드론 위 같은 곳에 숨어 있다', W / 2, 462, '12px monospace', '#7a82b0', 'center', 0);
+  if (Math.floor(time * 2) % 2 === 0) neon('ENTER — 타이틀로', W / 2, 496, 'bold 16px monospace', C.yel, 1.5, 'center', 10);
 }
 
 // ----- 후처리 (색수차 · 비네트 · 스캔라인 · 글리치) -----
@@ -896,7 +975,7 @@ function render() {
   const sx = shake > 0 ? (Math.random() - 0.5) * 12 * shake / 0.4 : 0, sy = shake > 0 ? (Math.random() - 0.5) * 12 * shake / 0.4 : 0;
   ctx.fillStyle = '#03040b'; ctx.fillRect(0, 0, W, H);
   ctx.drawImage(buf, sx, sy);
-  const amt = glitchT + (Math.random() < (mode === 'title' ? 0.04 : 0.012) ? 0.25 : 0);
+  const amt = glitchT + (Math.random() < (mode === 'title' ? 0.04 : 0.012) ? 0.25 : 0) + (mode === 'play' && owned && owned.size && stab < 35 && Math.random() < (35 - stab) / 200 ? 0.2 : 0);
   // 색수차: 화면 전체를 마젠타/시안으로 살짝 어긋나게
   const ab = 1.5 + amt * 10;
   tint(tmC, '#ff00c8'); tint(tcC, '#00f0ff');
@@ -928,7 +1007,7 @@ function frame(now) {
 requestAnimationFrame(frame);
 
 // 테스트용 훅
-window.__game = { keys, pressed, step: n => { for (let i = 0; i < n; i++) { update(STEP); for (const k in pressed) pressed[k] = false; } }, get state() { return { mode, si, cam, score, logs, player, charges, owned: [...owned], freezeT, deadT, enemies }; }, startGame: i => { mode = 'play'; startGame(i); } };
+window.__game = { keys, pressed, step: n => { for (let i = 0; i < n; i++) { update(STEP); for (const k in pressed) pressed[k] = false; } }, get state() { return { mode, si, cam, score, logs, stab, stats, found: [...found], lastRun, player, owned: [...owned], freezeT, deadT, enemies }; }, startGame: i => { mode = 'play'; startGame(i); } };
 </script>
 </body>
 </html>
