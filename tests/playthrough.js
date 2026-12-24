@@ -6,6 +6,7 @@ const { chromium } = require('playwright');
   const errs = []; p.on('pageerror', e => errs.push(e.message));
   await p.goto('file://' + require('path').resolve(__dirname, '..', 'index.html'));
   const out = await p.evaluate(() => {
+    const MF = () => window.__game.state.enemies.filter(e => e.region === -1 && e.type === 'f').sort((a, b) => a.x - b.x), MW = () => window.__game.state.enemies.find(e => e.region === -1 && e.type === 'w');
     const G = window.__game, K = G.keys, P = G.pressed, S = () => G.state;
     const log = []; let O = 0;
     const snap = (tag) => { const s = S(); log.push(tag + ' mode=' + s.mode + ' si=' + s.si + ' score=' + s.score + ' x=' + (s.player.x - O).toFixed(0) + '(+' + O + ') y=' + s.player.y.toFixed(0) + ' g=' + s.player.gdir + ' dead=' + s.deadT.toFixed(2) + ' cam=' + s.cam.toFixed(0)); };
@@ -31,10 +32,10 @@ const { chromium } = require('playwright');
       until('right', s => X(s) > 540 && s.player.ground); K.right = true; K.jump = true; press('jump'); wait(45); K.jump = false; run(s => s.player.ground, 200); K.right = false; snap('C over coin');
       until('right', s => s.si === 3); snap('-> D'); O = 896 * 3;
       until('right', s => X(s) > 205); snap('D edge2');
-      run(s => s.enemies[0].y > 14 * 32 - 8, 2000); press('s3');
-      snap('D frozen'); for (let j = 0; j < 4; j++) { hopTo(S().enemies[j].x + 4); snap('hop'+j+' ex='+(S().enemies[j].x-O)+' ey='+S().enemies[j].y.toFixed(0)); }
+      run(s => MF()[0].y > 14 * 32 - 8, 2000); press('s3');
+      snap('D frozen'); for (let j = 0; j < 4; j++) { hopTo(MF()[j].x + 4); snap('hop'+j+' ex='+(MF()[j].x-O)+' ey='+MF()[j].y.toFixed(0)); }
       hopTo(O + 22 * 32 + 8); snap('D across');
-      const w = () => S().enemies[6];
+      const w = () => MW();
       run(s => w().x < O + 25.5 * 32 || (w().vx < 0 && w().x < O + 26.5 * 32), 3000); run(s => s.stab >= 40, 600); press('s3');
       K.right = true; run(s => s.player.x + 20 >= w().x - 2, 300); K.jump = true; press('jump'); wait(40); K.jump = false;
       run(s => s.si === 4, 600); K.right = false; snap('-> E'); O = 896 * 4;
@@ -42,8 +43,8 @@ const { chromium } = require('playwright');
       until('right', s => X(s) > 230); press('s2'); wait(80);
       until('right', s => X(s) > 318); K.right = true; K.jump = true; press('jump'); wait(40); K.jump = false; wait(30); K.right = false;
       until('right', s => X(s) > 590); snap('E at gate'); press('s2'); run(s => s.player.ground, 300);
-      run(s => s.enemies[4].y > 14 * 32 - 8, 2000); press('s3');
-      for (let j = 4; j < 6; j++) hopTo(S().enemies[j].x + 4);
+      run(s => MF()[4].y > 14 * 32 - 8, 2000); press('s3');
+      for (let j = 4; j < 6; j++) hopTo(MF()[j].x + 4);
       hopTo(O + 27 * 32 + 4); K.right = true; run(s => s.mode !== 'play', 600); K.right = false; snap('END');
       wait(400); snap('after');
     } catch (e) { log.push('EXC ' + e.message); snap('at exc'); }
